@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: marketpulse
+    description: Existing PostgreSQL stock market data
+    schema: public
+
+    tables:
+      - name: stock_prices
+        description: Historical stock price records
+
+      - name: stock_daily_metrics
+        description: Calculated daily stock analytics

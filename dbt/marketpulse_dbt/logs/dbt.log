@@ -1,0 +1,65 @@
+[0m22:31:02.862496 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x121651d30>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x124ec7750>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x124ec7b10>]}
+
+
+============================== 22:31:02.867379 | ab8b60cd-f0a9-4ed7-a034-713a0d4f959e ==============================
+[0m22:31:02.867379 [info ] [MainThread]: Running with dbt=1.13.0-b1
+[0m22:31:02.867844 [debug] [MainThread]: running dbt with arguments {'log_path': '/Users/bhavethra/MarketPulse/dbt/marketpulse_dbt/logs', 'maximum_seed_size_mib': '1', 'no_print': 'None', 'version_check': 'True', 'debug': 'False', 'hints_enabled': 'True', 'profiles_dir': '/Users/bhavethra/.dbt', 'invocation_command': 'dbt debug', 'send_anonymous_usage_stats': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'empty': 'None', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'fail_fast': 'False', 'use_experimental_parser': 'False', 'quiet': 'False', 'log_cache_events': 'False', 'indirect_selection': 'eager', 'target_path': 'None', 'log_format': 'default', 'write_json': 'True', 'static_parser': 'True', 'partial_parse': 'True', 'introspect': 'True', 'printer_width': '80', 'use_colors': 'True'}
+[0m22:31:02.868155 [debug] [MainThread]: Tracking: tracking
+[0m22:31:02.880923 [info ] [MainThread]: dbt version: 1.13.0-b1
+[0m22:31:02.881150 [info ] [MainThread]: python version: 3.13.9
+[0m22:31:02.881319 [info ] [MainThread]: python path: /Users/bhavethra/MarketPulse/venv/bin/python3.13
+[0m22:31:02.881466 [info ] [MainThread]: os info: macOS-15.7.5-arm64-arm-64bit-Mach-O
+[0m22:31:02.970646 [info ] [MainThread]: Using profiles dir at /Users/bhavethra/.dbt
+[0m22:31:02.971023 [info ] [MainThread]: Using profiles.yml file at /Users/bhavethra/.dbt/profiles.yml
+[0m22:31:02.971209 [info ] [MainThread]: Using dbt_project.yml file at /Users/bhavethra/MarketPulse/dbt/marketpulse_dbt/dbt_project.yml
+[0m22:31:03.040310 [info ] [MainThread]: Configuration:
+[0m22:31:03.040694 [info ] [MainThread]:   profiles.yml file [[31mERROR invalid[0m]
+[0m22:31:03.040875 [info ] [MainThread]:   dbt_project.yml file [[32mOK found and valid[0m]
+[0m22:31:03.041028 [info ] [MainThread]: Required dependencies:
+[0m22:31:03.041305 [debug] [MainThread]: Executing "git --help"
+[0m22:31:03.082855 [debug] [MainThread]: STDOUT: "b"usage: git [-v | --version] [-h | --help] [-C <path>] [-c <name>=<value>]\n           [--exec-path[=<path>]] [--html-path] [--man-path] [--info-path]\n           [-p | --paginate | -P | --no-pager] [--no-replace-objects] [--no-lazy-fetch]\n           [--no-optional-locks] [--no-advice] [--bare] [--git-dir=<path>]\n           [--work-tree=<path>] [--namespace=<name>] [--config-env=<name>=<envvar>]\n           <command> [<args>]\n\nThese are common Git commands used in various situations:\n\nstart a working area (see also: git help tutorial)\n   clone      Clone a repository into a new directory\n   init       Create an empty Git repository or reinitialize an existing one\n\nwork on the current change (see also: git help everyday)\n   add        Add file contents to the index\n   mv         Move or rename a file, a directory, or a symlink\n   restore    Restore working tree files\n   rm         Remove files from the working tree and from the index\n\nexamine the history and state (see also: git help revisions)\n   bisect     Use binary search to find the commit that introduced a bug\n   diff       Show changes between commits, commit and working tree, etc\n   grep       Print lines matching a pattern\n   log        Show commit logs\n   show       Show various types of objects\n   status     Show the working tree status\n\ngrow, mark and tweak your common history\n   backfill   Download missing objects in a partial clone\n   branch     List, create, or delete branches\n   commit     Record changes to the repository\n   merge      Join two or more development histories together\n   rebase     Reapply commits on top of another base tip\n   reset      Reset current HEAD to the specified state\n   switch     Switch branches\n   tag        Create, list, delete or verify a tag object signed with GPG\n\ncollaborate (see also: git help workflows)\n   fetch      Download objects and refs from another repository\n   pull       Fetch from and integrate with another repository or a local branch\n   push       Update remote refs along with associated objects\n\n'git help -a' and 'git help -g' list available subcommands and some\nconcept guides. See 'git help <command>' or 'git help <concept>'\nto read about a specific subcommand or concept.\nSee 'git help git' for an overview of the system.\n""
+[0m22:31:03.084006 [debug] [MainThread]: STDERR: "b''"
+[0m22:31:03.084354 [info ] [MainThread]:  - git [[32mOK found[0m]
+
+[0m22:31:03.084587 [info ] [MainThread]: Connection test skipped since no profile was found
+[0m22:31:03.084796 [info ] [MainThread]: [31m1 check failed:[0m
+[0m22:31:03.084962 [info ] [MainThread]: Profile loading failed for the following reason:
+Runtime Error
+  Credentials in profile "marketpulse", target "dev" invalid: 'password' is a required property
+
+
+[0m22:31:03.101327 [debug] [MainThread]: Resource report: {"command_name": "debug", "command_success": false, "command_wall_clock_time": 0.33480042, "process_in_blocks": "0", "process_kernel_time": 0.262175, "process_mem_max_rss": "124878848", "process_out_blocks": "0", "process_user_time": 1.222714}
+[0m22:31:03.101880 [debug] [MainThread]: Command `dbt debug` failed at 22:31:03.101784 after 0.34 seconds
+[0m22:31:03.102278 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x12236a650>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x126d7e8d0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x126d55d00>]}
+[0m22:31:03.102629 [debug] [MainThread]: Flushing usage events
+[0m22:31:03.414019 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m22:31:11.379067 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1087f9d30>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x109eb7890>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x109eb79d0>]}
+
+
+============================== 22:31:11.383830 | efabd078-eeb9-43d1-ba65-8441db174679 ==============================
+[0m22:31:11.383830 [info ] [MainThread]: Running with dbt=1.13.0-b1
+[0m22:31:11.384308 [debug] [MainThread]: running dbt with arguments {'quiet': 'False', 'warn_error': 'None', 'debug': 'False', 'hints_enabled': 'True', 'send_anonymous_usage_stats': 'True', 'introspect': 'True', 'use_colors': 'True', 'printer_width': '80', 'invocation_command': 'dbt run', 'version_check': 'True', 'profiles_dir': '/Users/bhavethra/.dbt', 'log_path': '/Users/bhavethra/MarketPulse/dbt/marketpulse_dbt/logs', 'maximum_seed_size_mib': '1', 'no_print': 'None', 'log_cache_events': 'False', 'fail_fast': 'False', 'write_json': 'True', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'empty': 'False', 'partial_parse': 'True', 'target_path': 'None', 'indirect_selection': 'eager', 'cache_selected_only': 'False', 'static_parser': 'True', 'log_format': 'default', 'use_experimental_parser': 'False'}
+[0m22:31:11.384605 [debug] [MainThread]: Tracking: tracking
+[0m22:31:11.425606 [error] [MainThread]: [[31mERROR[0m]: Encountered an error:
+Runtime Error
+  Credentials in profile "marketpulse", target "dev" invalid: 'password' is a required property
+[0m22:31:11.439571 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": false, "command_wall_clock_time": 0.13001291, "process_in_blocks": "0", "process_kernel_time": 0.17393, "process_mem_max_rss": "121307136", "process_out_blocks": "0", "process_user_time": 1.068171}
+[0m22:31:11.440381 [debug] [MainThread]: Command `dbt run` failed at 22:31:11.440264 after 0.13 seconds
+[0m22:31:11.440747 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x109f3a8b0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10a0084d0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x109fc5ae0>]}
+[0m22:31:11.441106 [debug] [MainThread]: Flushing usage events
+[0m22:31:11.615624 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m22:31:19.812375 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x103dcdd30>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10548b890>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10548b9d0>]}
+
+
+============================== 22:31:19.818960 | c25a2d6d-3b90-4d65-a2c0-a5fe7a9f078c ==============================
+[0m22:31:19.818960 [info ] [MainThread]: Running with dbt=1.13.0-b1
+[0m22:31:19.819638 [debug] [MainThread]: running dbt with arguments {'write_json': 'True', 'empty': 'None', 'target_path': 'None', 'invocation_command': 'dbt test', 'printer_width': '80', 'quiet': 'False', 'introspect': 'True', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'use_colors': 'True', 'no_print': 'None', 'log_path': '/Users/bhavethra/MarketPulse/dbt/marketpulse_dbt/logs', 'log_format': 'default', 'indirect_selection': 'eager', 'version_check': 'True', 'warn_error': 'None', 'static_parser': 'True', 'use_experimental_parser': 'False', 'log_cache_events': 'False', 'hints_enabled': 'True', 'debug': 'False', 'profiles_dir': '/Users/bhavethra/.dbt', 'send_anonymous_usage_stats': 'True', 'cache_selected_only': 'False', 'partial_parse': 'True', 'maximum_seed_size_mib': '1', 'fail_fast': 'False'}
+[0m22:31:19.820046 [debug] [MainThread]: Tracking: tracking
+[0m22:31:19.862355 [error] [MainThread]: [[31mERROR[0m]: Encountered an error:
+Runtime Error
+  Credentials in profile "marketpulse", target "dev" invalid: 'password' is a required property
+[0m22:31:19.864760 [debug] [MainThread]: Resource report: {"command_name": "test", "command_success": false, "command_wall_clock_time": 0.1309272, "process_in_blocks": "0", "process_kernel_time": 0.175232, "process_mem_max_rss": "120913920", "process_out_blocks": "0", "process_user_time": 1.078377}
+[0m22:31:19.865213 [debug] [MainThread]: Command `dbt test` failed at 22:31:19.865127 after 0.13 seconds
+[0m22:31:19.865496 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10550e8b0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1055dc4d0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x105599ae0>]}
+[0m22:31:19.865754 [debug] [MainThread]: Flushing usage events
+[0m22:31:20.022070 [debug] [MainThread]: An error was encountered while trying to flush usage events

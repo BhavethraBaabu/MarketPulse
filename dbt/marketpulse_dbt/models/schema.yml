@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_stock_prices
+    description: Cleaned historical stock price data
+    columns:
+      - name: ticker
+        tests:
+          - not_null
+
+      - name: date
+        tests:
+          - not_null
+
+      - name: close
+        tests:
+          - not_null
+
+  - name: stg_stock_daily_metrics
+    description: Staged stock analytics
+    columns:
+      - name: ticker
+        tests:
+          - not_null
+
+      - name: date
+        tests:
+          - not_null
+
+  - name: fct_stock_daily_metrics
+    description: Gold-level daily stock analytics
+    columns:
+      - name: ticker
+        tests:
+          - not_null
+
+      - name: date
+        tests:
+          - not_null
+
+      - name: close
+        tests:
+          - not_null
