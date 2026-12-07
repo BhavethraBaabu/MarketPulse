@@ -5,13 +5,18 @@ import os
 from airflow import DAG
 from airflow.providers.standard.operators.bash import BashOperator
 
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
 PYTHON_BIN = PROJECT_ROOT / "venv" / "bin" / "python"
+DBT_BIN = PROJECT_ROOT / "venv" / "bin" / "dbt"
 
 PSQL_BIN = os.environ.get(
     "PSQL_BIN",
     "/opt/homebrew/opt/postgresql@17/bin/psql"
 )
+
+DBT_PROJECT_DIR = PROJECT_ROOT / "dbt" / "marketpulse_dbt"
 
 DATABASE_NAME = "marketpulse"
 
@@ -22,15 +27,16 @@ default_args = {
     "retry_delay": timedelta(minutes=2),
 }
 
+
 with DAG(
     dag_id="marketpulse_stock_pipeline",
-    description="MarketPulse stock data orchestration pipeline",
+    description="End-to-end stock data pipeline with PostgreSQL, dbt and Airflow",
     default_args=default_args,
     start_date=datetime(2026, 1, 1),
     schedule=None,
     catchup=False,
     max_active_runs=1,
-    tags=["marketpulse", "data-engineering", "postgresql"],
+    tags=["marketpulse", "data-engineering", "dbt"],
 ) as dag:
 
     fetch_stock_data = BashOperator(
@@ -75,6 +81,30 @@ with DAG(
         ),
     )
 
+    dbt_debug = BashOperator(
+        task_id="dbt_debug",
+        bash_command=(
+            f"cd {DBT_PROJECT_DIR} && "
+            f"{DBT_BIN} debug"
+        ),
+    )
+
+    dbt_run = BashOperator(
+        task_id="dbt_run",
+        bash_command=(
+            f"cd {DBT_PROJECT_DIR} && "
+            f"{DBT_BIN} run"
+        ),
+    )
+
+    dbt_test = BashOperator(
+        task_id="dbt_test",
+        bash_command=(
+            f"cd {DBT_PROJECT_DIR} && "
+            f"{DBT_BIN} test"
+        ),
+    )
+
     verify_analytics = BashOperator(
         task_id="verify_analytics",
         bash_command=(
@@ -89,5 +119,8 @@ with DAG(
         >> load_postgres
         >> run_sql_analytics
         >> run_quality_checks
+        >> dbt_debug
+        >> dbt_run
+        >> dbt_test
         >> verify_analytics
     )
