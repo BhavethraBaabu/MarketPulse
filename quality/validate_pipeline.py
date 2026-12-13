@@ -132,29 +132,20 @@ def main():
     if not DATABASE_URL:
         raise ValueError("DATABASE_URL missing from .env")
 
-    engine = create_engine(
-        DATABASE_URL,
-        pool_pre_ping=True
-    )
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
     try:
         print("\n========== MARKETPULSE DATA QUALITY ==========")
 
         with engine.connect() as connection:
-            results = connection.execute(
-                QUALITY_CHECKS
-            ).fetchall()
+            results = connection.execute(QUALITY_CHECKS).fetchall()
 
         failures = 0
 
         for check_name, failed_records in results:
             status = "PASS" if failed_records == 0 else "FAIL"
 
-            print(
-                f"{status:5} | "
-                f"{check_name:40} | "
-                f"Failed records: {failed_records}"
-            )
+            print(f"{status:5} | {check_name:40} | Failed records: {failed_records}")
 
             if failed_records > 0:
                 failures += 1

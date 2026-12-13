@@ -35,8 +35,8 @@ from airflow.providers.standard.operators.bash import BashOperator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-PYTHON_BIN  = PROJECT_ROOT / "venv" / "bin" / "python"
-DBT_BIN     = PROJECT_ROOT / "venv" / "bin" / "dbt"
+PYTHON_BIN = PROJECT_ROOT / "venv" / "bin" / "python"
+DBT_BIN = PROJECT_ROOT / "venv" / "bin" / "dbt"
 
 PSQL_BIN = os.environ.get(
     "PSQL_BIN",
@@ -44,17 +44,17 @@ PSQL_BIN = os.environ.get(
 )
 
 DBT_PROJECT_DIR = PROJECT_ROOT / "dbt" / "marketpulse_dbt"
-DATABASE_NAME   = "marketpulse"
+DATABASE_NAME = "marketpulse"
 
 # ---------------------------------------------------------------------------
 # Default arguments
 # ---------------------------------------------------------------------------
 
 default_args = {
-    "owner":          "marketpulse",
+    "owner": "marketpulse",
     "depends_on_past": False,
-    "retries":         2,
-    "retry_delay":     timedelta(minutes=2),
+    "retries": 2,
+    "retry_delay": timedelta(minutes=2),
     "execution_timeout": timedelta(minutes=30),
 }
 
@@ -70,20 +70,18 @@ with DAG(
     ),
     default_args=default_args,
     start_date=datetime(2026, 1, 1),
-    schedule=None,       # Manual trigger only
+    schedule=None,  # Manual trigger only
     catchup=False,
     max_active_runs=1,
     tags=["marketpulse", "data-engineering", "kafka", "spark", "dbt"],
 ) as dag:
-
     # ------------------------------------------------------------------
     # Task 1 — Incremental data ingestion from yfinance
     # ------------------------------------------------------------------
     fetch_stock_data = BashOperator(
         task_id="fetch_stock_data",
         bash_command=(
-            f"cd {PROJECT_ROOT} && "
-            f"{PYTHON_BIN} ingestion/incremental_fetch.py"
+            f"cd {PROJECT_ROOT} && {PYTHON_BIN} ingestion/incremental_fetch.py"
         ),
         execution_timeout=timedelta(minutes=10),
     )
@@ -93,10 +91,7 @@ with DAG(
     # ------------------------------------------------------------------
     validate_stock_data = BashOperator(
         task_id="validate_stock_data",
-        bash_command=(
-            f"cd {PROJECT_ROOT} && "
-            f"{PYTHON_BIN} ingestion/validate_data.py"
-        ),
+        bash_command=(f"cd {PROJECT_ROOT} && {PYTHON_BIN} ingestion/validate_data.py"),
     )
 
     # ------------------------------------------------------------------
@@ -104,10 +99,7 @@ with DAG(
     # ------------------------------------------------------------------
     load_postgres = BashOperator(
         task_id="load_postgres",
-        bash_command=(
-            f"cd {PROJECT_ROOT} && "
-            f"{PYTHON_BIN} database/load_data.py"
-        ),
+        bash_command=(f"cd {PROJECT_ROOT} && {PYTHON_BIN} database/load_data.py"),
         execution_timeout=timedelta(minutes=10),
     )
 
@@ -166,15 +158,11 @@ with DAG(
     run_spark = BashOperator(
         task_id="run_spark",
         bash_command=(
-            f"cd {PROJECT_ROOT} && "
-            f"{PYTHON_BIN} spark/stock_transformations.py"
+            f"cd {PROJECT_ROOT} && {PYTHON_BIN} spark/stock_transformations.py"
         ),
         execution_timeout=timedelta(minutes=15),
         env={
-            "JAVA_HOME": os.environ.get(
-                "JAVA_HOME",
-                "/opt/homebrew/opt/openjdk@21"
-            ),
+            "JAVA_HOME": os.environ.get("JAVA_HOME", "/opt/homebrew/opt/openjdk@21"),
         },
     )
 
@@ -183,10 +171,7 @@ with DAG(
     # ------------------------------------------------------------------
     dbt_debug = BashOperator(
         task_id="dbt_debug",
-        bash_command=(
-            f"cd {DBT_PROJECT_DIR} && "
-            f"{DBT_BIN} debug"
-        ),
+        bash_command=(f"cd {DBT_PROJECT_DIR} && {DBT_BIN} debug"),
     )
 
     # ------------------------------------------------------------------
@@ -194,10 +179,7 @@ with DAG(
     # ------------------------------------------------------------------
     dbt_run = BashOperator(
         task_id="dbt_run",
-        bash_command=(
-            f"cd {DBT_PROJECT_DIR} && "
-            f"{DBT_BIN} run"
-        ),
+        bash_command=(f"cd {DBT_PROJECT_DIR} && {DBT_BIN} run"),
         execution_timeout=timedelta(minutes=10),
     )
 
@@ -206,10 +188,7 @@ with DAG(
     # ------------------------------------------------------------------
     dbt_test = BashOperator(
         task_id="dbt_test",
-        bash_command=(
-            f"cd {DBT_PROJECT_DIR} && "
-            f"{DBT_BIN} test"
-        ),
+        bash_command=(f"cd {DBT_PROJECT_DIR} && {DBT_BIN} test"),
     )
 
     # ------------------------------------------------------------------
@@ -218,8 +197,7 @@ with DAG(
     verify_analytics = BashOperator(
         task_id="verify_analytics",
         bash_command=(
-            f"cd {PROJECT_ROOT} && "
-            f"{PYTHON_BIN} database/verify_analytics.py"
+            f"cd {PROJECT_ROOT} && {PYTHON_BIN} database/verify_analytics.py"
         ),
     )
 
@@ -228,11 +206,8 @@ with DAG(
     # ------------------------------------------------------------------
     generate_monitoring = BashOperator(
         task_id="generate_monitoring",
-        bash_command=(
-            f"cd {PROJECT_ROOT} && "
-            f"{PYTHON_BIN} quality/monitor_pipeline.py"
-        ),
-        trigger_rule="all_done",   # Run even if upstream tasks fail (report failures)
+        bash_command=(f"cd {PROJECT_ROOT} && {PYTHON_BIN} quality/monitor_pipeline.py"),
+        trigger_rule="all_done",  # Run even if upstream tasks fail (report failures)
     )
 
     # ------------------------------------------------------------------

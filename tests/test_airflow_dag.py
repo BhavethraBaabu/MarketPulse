@@ -104,9 +104,9 @@ def test_dag_has_13_tasks(dag):
 def test_all_expected_tasks_present(dag):
     actual = {t.task_id for t in dag.tasks}
     missing = EXPECTED_TASK_IDS - actual
-    extra   = actual - EXPECTED_TASK_IDS
+    extra = actual - EXPECTED_TASK_IDS
     assert not missing, f"Missing tasks: {missing}"
-    assert not extra,   f"Unexpected tasks: {extra}"
+    assert not extra, f"Unexpected tasks: {extra}"
 
 
 def test_all_tasks_are_bash_operators(dag):

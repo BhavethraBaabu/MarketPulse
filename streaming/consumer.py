@@ -119,16 +119,19 @@ UPSERT_SQL = text("""
 
 def upsert_event(engine, event: dict) -> None:
     with engine.begin() as conn:
-        conn.execute(UPSERT_SQL, {
-            "ticker":      event["ticker"].upper(),
-            "date":        event["trading_date"],
-            "open":        float(event["open"]),
-            "high":        float(event["high"]),
-            "low":         float(event["low"]),
-            "close":       float(event["close"]),
-            "volume":      int(event["volume"]),
-            "ingested_at": datetime.now(timezone.utc),
-        })
+        conn.execute(
+            UPSERT_SQL,
+            {
+                "ticker": event["ticker"].upper(),
+                "date": event["trading_date"],
+                "open": float(event["open"]),
+                "high": float(event["high"]),
+                "low": float(event["low"]),
+                "close": float(event["close"]),
+                "volume": int(event["volume"]),
+                "ingested_at": datetime.now(timezone.utc),
+            },
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -211,7 +214,8 @@ def consume_events(max_messages: int | None = None) -> dict:
             except (json.JSONDecodeError, UnicodeDecodeError) as exc:
                 logger.error("Deserialisation failed: %s", exc)
                 send_to_dlq(
-                    dlq_producer, raw,
+                    dlq_producer,
+                    raw,
                     reason=f"deserialisation_error: {exc}",
                     original_key=key,
                     original_topic=msg.topic(),
@@ -227,7 +231,8 @@ def consume_events(max_messages: int | None = None) -> dict:
             if failure:
                 logger.warning("Validation failed: %s | key=%s", failure, key)
                 send_to_dlq(
-                    dlq_producer, raw,
+                    dlq_producer,
+                    raw,
                     reason=f"validation_error: {failure}",
                     original_key=key,
                     original_topic=msg.topic(),
@@ -249,7 +254,10 @@ def consume_events(max_messages: int | None = None) -> dict:
                 except Exception as exc:
                     logger.warning(
                         "DB upsert attempt %d failed for %s/%s: %s",
-                        attempt, event.get("ticker"), event.get("trading_date"), exc,
+                        attempt,
+                        event.get("ticker"),
+                        event.get("trading_date"),
+                        exc,
                     )
                     if attempt < MAX_RETRIES:
                         time.sleep(RETRY_BACKOFF_S * attempt)
@@ -257,10 +265,13 @@ def consume_events(max_messages: int | None = None) -> dict:
             if not db_success:
                 logger.error(
                     "DB upsert failed after %d attempts: %s/%s",
-                    MAX_RETRIES, event.get("ticker"), event.get("trading_date"),
+                    MAX_RETRIES,
+                    event.get("ticker"),
+                    event.get("trading_date"),
                 )
                 send_to_dlq(
-                    dlq_producer, raw,
+                    dlq_producer,
+                    raw,
                     reason=f"db_error: upsert failed after {MAX_RETRIES} attempts",
                     original_key=key,
                     original_topic=msg.topic(),
@@ -271,9 +282,7 @@ def consume_events(max_messages: int | None = None) -> dict:
                 stats["dlq_sent"] += 1
             else:
                 stats["processed"] += 1
-                logger.debug(
-                    "Processed: %s %s", event["ticker"], event["trading_date"]
-                )
+                logger.debug("Processed: %s %s", event["ticker"], event["trading_date"])
 
             # Commit offset only after successful handling
             consumer.commit(message=msg, asynchronous=False)

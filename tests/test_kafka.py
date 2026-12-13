@@ -15,7 +15,7 @@ import json
 import time
 import uuid
 from datetime import datetime, timezone
-from unittest.mock import MagicMock, patch, call
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -28,7 +28,7 @@ from streaming.config import (
     TOPIC_DLQ,
     BOOTSTRAP_SERVERS,
 )
-from streaming.producer import build_event, serialise, on_delivery
+from streaming.producer import build_event, serialise
 from streaming.consumer import validate_event, upsert_event
 from streaming.dlq import build_dlq_envelope, send_to_dlq
 
@@ -41,14 +41,14 @@ from streaming.dlq import build_dlq_envelope, send_to_dlq
 @pytest.fixture
 def valid_event():
     return {
-        "ticker":       "AAPL",
-        "event_ts":     datetime.now(timezone.utc).isoformat(),
+        "ticker": "AAPL",
+        "event_ts": datetime.now(timezone.utc).isoformat(),
         "trading_date": "2024-06-01",
-        "open":         185.00,
-        "high":         188.50,
-        "low":          184.00,
-        "close":        187.25,
-        "volume":       62_000_000,
+        "open": 185.00,
+        "high": 188.50,
+        "low": 184.00,
+        "close": 187.25,
+        "volume": 62_000_000,
     }
 
 
@@ -57,11 +57,11 @@ def valid_db_row():
     """Simulate a SQLAlchemy row-like object."""
     row = MagicMock()
     row.ticker = "AAPL"
-    row.date   = "2024-06-01"
-    row.open   = 185.00
-    row.high   = 188.50
-    row.low    = 184.00
-    row.close  = 187.25
+    row.date = "2024-06-01"
+    row.open = 185.00
+    row.high = 188.50
+    row.low = 184.00
+    row.close = 187.25
     row.volume = 62_000_000
     return row
 
@@ -73,7 +73,16 @@ def valid_db_row():
 
 def test_build_event_has_required_keys(valid_db_row):
     event = build_event(valid_db_row)
-    for key in ("ticker", "event_ts", "trading_date", "open", "high", "low", "close", "volume"):
+    for key in (
+        "ticker",
+        "event_ts",
+        "trading_date",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+    ):
         assert key in event, f"Key missing: {key}"
 
 
@@ -126,10 +135,17 @@ def test_validate_valid_event_returns_none(valid_event):
 
 
 def test_validate_missing_ticker():
-    event = {k: v for k, v in {
-        "trading_date": "2024-06-01",
-        "open": 185.0, "high": 188.0, "low": 184.0, "close": 187.0, "volume": 1000,
-    }.items()}
+    event = {
+        k: v
+        for k, v in {
+            "trading_date": "2024-06-01",
+            "open": 185.0,
+            "high": 188.0,
+            "low": 184.0,
+            "close": 187.0,
+            "volume": 1000,
+        }.items()
+    }
     result = validate_event(event)
     assert result is not None
     assert "ticker" in result.lower() or "missing" in result.lower()
@@ -142,18 +158,32 @@ def test_validate_missing_multiple_fields():
 
 def test_validate_negative_close():
     event = {
-        "ticker": "AAPL", "trading_date": "2024-06-01",
-        "open": 185.0, "high": 188.0, "low": 184.0, "close": -1.0, "volume": 1000,
+        "ticker": "AAPL",
+        "trading_date": "2024-06-01",
+        "open": 185.0,
+        "high": 188.0,
+        "low": 184.0,
+        "close": -1.0,
+        "volume": 1000,
     }
     result = validate_event(event)
     assert result is not None
-    assert "close" in result.lower() or "positive" in result.lower() or "non-positive" in result.lower()
+    assert (
+        "close" in result.lower()
+        or "positive" in result.lower()
+        or "non-positive" in result.lower()
+    )
 
 
 def test_validate_zero_price():
     event = {
-        "ticker": "AAPL", "trading_date": "2024-06-01",
-        "open": 0.0, "high": 188.0, "low": 184.0, "close": 187.0, "volume": 1000,
+        "ticker": "AAPL",
+        "trading_date": "2024-06-01",
+        "open": 0.0,
+        "high": 188.0,
+        "low": 184.0,
+        "close": 187.0,
+        "volume": 1000,
     }
     result = validate_event(event)
     assert result is not None
@@ -161,8 +191,13 @@ def test_validate_zero_price():
 
 def test_validate_negative_volume():
     event = {
-        "ticker": "AAPL", "trading_date": "2024-06-01",
-        "open": 185.0, "high": 188.0, "low": 184.0, "close": 187.0, "volume": -100,
+        "ticker": "AAPL",
+        "trading_date": "2024-06-01",
+        "open": 185.0,
+        "high": 188.0,
+        "low": 184.0,
+        "close": 187.0,
+        "volume": -100,
     }
     result = validate_event(event)
     assert result is not None
@@ -171,8 +206,13 @@ def test_validate_negative_volume():
 
 def test_validate_high_less_than_low():
     event = {
-        "ticker": "AAPL", "trading_date": "2024-06-01",
-        "open": 185.0, "high": 180.0, "low": 184.0, "close": 187.0, "volume": 1000,
+        "ticker": "AAPL",
+        "trading_date": "2024-06-01",
+        "open": 185.0,
+        "high": 180.0,
+        "low": 184.0,
+        "close": 187.0,
+        "volume": 1000,
     }
     result = validate_event(event)
     assert result is not None
@@ -180,8 +220,13 @@ def test_validate_high_less_than_low():
 
 def test_validate_non_numeric_price():
     event = {
-        "ticker": "AAPL", "trading_date": "2024-06-01",
-        "open": "bad", "high": 188.0, "low": 184.0, "close": 187.0, "volume": 1000,
+        "ticker": "AAPL",
+        "trading_date": "2024-06-01",
+        "open": "bad",
+        "high": 188.0,
+        "low": 184.0,
+        "close": 187.0,
+        "volume": 1000,
     }
     result = validate_event(event)
     assert result is not None
@@ -189,8 +234,13 @@ def test_validate_non_numeric_price():
 
 def test_validate_non_numeric_volume():
     event = {
-        "ticker": "AAPL", "trading_date": "2024-06-01",
-        "open": 185.0, "high": 188.0, "low": 184.0, "close": 187.0, "volume": "lots",
+        "ticker": "AAPL",
+        "trading_date": "2024-06-01",
+        "open": 185.0,
+        "high": 188.0,
+        "low": 184.0,
+        "close": 187.0,
+        "volume": "lots",
     }
     result = validate_event(event)
     assert result is not None
@@ -223,9 +273,7 @@ def test_dlq_envelope_has_timestamp():
 
 
 def test_dlq_envelope_original_key_decoded():
-    env_bytes = build_dlq_envelope(
-        b"payload", "err", original_key=b"AAPL:2024-06-01"
-    )
+    env_bytes = build_dlq_envelope(b"payload", "err", original_key=b"AAPL:2024-06-01")
     env = json.loads(env_bytes.decode("utf-8"))
     assert env["original_key"] == "AAPL:2024-06-01"
 
@@ -245,6 +293,7 @@ def test_send_to_dlq_calls_produce():
 
 def test_send_to_dlq_retries_on_kafka_exception():
     from confluent_kafka import KafkaException
+
     mock_producer = MagicMock()
     mock_producer.produce.side_effect = [KafkaException("err"), None]
     send_to_dlq(mock_producer, b"payload", "retry_test")
@@ -293,8 +342,10 @@ def test_upsert_event_uses_uppercase_ticker(valid_event):
 def _broker_available() -> bool:
     try:
         from confluent_kafka.admin import AdminClient
-        admin = AdminClient({"bootstrap.servers": BOOTSTRAP_SERVERS,
-                             "socket.timeout.ms": 3000})
+
+        admin = AdminClient(
+            {"bootstrap.servers": BOOTSTRAP_SERVERS, "socket.timeout.ms": 3000}
+        )
         meta = admin.list_topics(timeout=3)
         return meta is not None
     except Exception:
@@ -307,6 +358,7 @@ BROKER_AVAILABLE = _broker_available()
 @pytest.mark.skipif(not BROKER_AVAILABLE, reason="Kafka broker not available")
 def test_integration_broker_reachable():
     from confluent_kafka.admin import AdminClient
+
     admin = AdminClient({"bootstrap.servers": BOOTSTRAP_SERVERS})
     meta = admin.list_topics(timeout=5)
     assert meta is not None
@@ -315,6 +367,7 @@ def test_integration_broker_reachable():
 @pytest.mark.skipif(not BROKER_AVAILABLE, reason="Kafka broker not available")
 def test_integration_topics_exist():
     from confluent_kafka.admin import AdminClient
+
     admin = AdminClient({"bootstrap.servers": BOOTSTRAP_SERVERS})
     meta = admin.list_topics(timeout=5)
     topics = meta.topics
@@ -325,6 +378,7 @@ def test_integration_topics_exist():
 @pytest.mark.skipif(not BROKER_AVAILABLE, reason="Kafka broker not available")
 def test_integration_produce_one_message():
     from confluent_kafka import Producer
+
     p = Producer({"bootstrap.servers": BOOTSTRAP_SERVERS})
     delivered = []
 
@@ -354,12 +408,14 @@ def test_integration_produce_consume_roundtrip():
     p.flush(timeout=10)
 
     # Consume with fresh group
-    c = Consumer({
-        "bootstrap.servers": BOOTSTRAP_SERVERS,
-        "group.id": f"test-group-{unique_id}",
-        "auto.offset.reset": "earliest",
-        "enable.auto.commit": False,
-    })
+    c = Consumer(
+        {
+            "bootstrap.servers": BOOTSTRAP_SERVERS,
+            "group.id": f"test-group-{unique_id}",
+            "auto.offset.reset": "earliest",
+            "enable.auto.commit": False,
+        }
+    )
     c.subscribe([TOPIC_STOCK_PRICES])
 
     found = False
@@ -392,7 +448,12 @@ def test_integration_duplicate_produce_no_db_duplicate():
     from dotenv import load_dotenv
     from sqlalchemy import create_engine, text
 
-    load_dotenv(str(pytest.importorskip("pathlib").Path(__file__).resolve().parent.parent / ".env"))
+    load_dotenv(
+        str(
+            pytest.importorskip("pathlib").Path(__file__).resolve().parent.parent
+            / ".env"
+        )
+    )
     url = os.getenv("DATABASE_URL")
     if not url:
         pytest.skip("DATABASE_URL not set.")
@@ -403,11 +464,11 @@ def test_integration_duplicate_produce_no_db_duplicate():
     # Use a date far in the past so we don't disrupt real data
     test_row = MagicMock()
     test_row.ticker = "AAPL"
-    test_row.date   = "2024-01-02"  # already exists in DB
-    test_row.open   = 187.14
-    test_row.high   = 188.44
-    test_row.low    = 183.89
-    test_row.close  = 185.63
+    test_row.date = "2024-01-02"  # already exists in DB
+    test_row.open = 187.14
+    test_row.high = 188.44
+    test_row.low = 183.89
+    test_row.close = 185.63
     test_row.volume = 82_488_700
 
     # Produce twice
@@ -420,15 +481,18 @@ def test_integration_duplicate_produce_no_db_duplicate():
 
     # Consume both
     from streaming.consumer import consume_events
+
     consume_events(max_messages=2)
 
     # Check DB row count
     engine = create_engine(url, pool_pre_ping=True)
     with engine.connect() as conn:
-        count = conn.execute(text(
-            "SELECT COUNT(*) FROM public.stock_prices "
-            "WHERE ticker='AAPL' AND date='2024-01-02'"
-        )).scalar()
+        count = conn.execute(
+            text(
+                "SELECT COUNT(*) FROM public.stock_prices "
+                "WHERE ticker='AAPL' AND date='2024-01-02'"
+            )
+        ).scalar()
     engine.dispose()
 
     assert count == 1, f"Expected 1 row, got {count} (duplicate upsert failed)"

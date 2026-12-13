@@ -22,9 +22,7 @@ from datetime import datetime, timezone
 from confluent_kafka import Consumer, Producer, KafkaException
 
 from streaming.config import (
-    BOOTSTRAP_SERVERS,
     CONSUMER_CONFIG,
-    PRODUCER_CONFIG,
     TOPIC_DLQ,
     POLL_TIMEOUT_S,
     MAX_RETRIES,
@@ -48,13 +46,13 @@ def build_dlq_envelope(
     original_offset: int | None = None,
 ) -> bytes:
     envelope = {
-        "dlq_ts":             datetime.now(timezone.utc).isoformat(),
-        "failure_reason":     reason,
-        "original_topic":     original_topic,
+        "dlq_ts": datetime.now(timezone.utc).isoformat(),
+        "failure_reason": reason,
+        "original_topic": original_topic,
         "original_partition": original_partition,
-        "original_offset":    original_offset,
-        "original_key":       original_key.decode("utf-8") if original_key else None,
-        "original_payload":   original_payload.decode("utf-8", errors="replace"),
+        "original_offset": original_offset,
+        "original_key": original_key.decode("utf-8") if original_key else None,
+        "original_payload": original_payload.decode("utf-8", errors="replace"),
     }
     return json.dumps(envelope, default=str).encode("utf-8")
 
@@ -97,9 +95,7 @@ def send_to_dlq(
             )
             return
         except (KafkaException, BufferError) as exc:
-            logger.error(
-                "DLQ send attempt %d failed: %s", attempt, exc
-            )
+            logger.error("DLQ send attempt %d failed: %s", attempt, exc)
             time.sleep(RETRY_BACKOFF_S)
 
     logger.critical(
@@ -174,9 +170,7 @@ def replay_dlq(
                 )
                 target_producer.poll(0)
                 replayed += 1
-                logger.info(
-                    "Replayed DLQ message %d | key=%s", replayed, original_key
-                )
+                logger.info("Replayed DLQ message %d | key=%s", replayed, original_key)
 
             except (json.JSONDecodeError, KeyError, UnicodeDecodeError) as exc:
                 logger.error("Cannot parse DLQ envelope: %s", exc)

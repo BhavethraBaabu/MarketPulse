@@ -67,14 +67,14 @@ logger = logging.getLogger("producer")
 def build_event(row) -> dict:
     """Convert a database row to a Kafka event dict."""
     return {
-        "ticker":       str(row.ticker),
-        "event_ts":     datetime.now(timezone.utc).isoformat(),
+        "ticker": str(row.ticker),
+        "event_ts": datetime.now(timezone.utc).isoformat(),
         "trading_date": str(row.date),
-        "open":         float(row.open),
-        "high":         float(row.high),
-        "low":          float(row.low),
-        "close":        float(row.close),
-        "volume":       int(row.volume),
+        "open": float(row.open),
+        "high": float(row.high),
+        "low": float(row.low),
+        "close": float(row.close),
+        "volume": int(row.volume),
     }
 
 
@@ -89,11 +89,17 @@ def serialise(event: dict) -> bytes:
 
 def on_delivery(err, msg):
     if err:
-        logger.error("Delivery failed | topic=%s key=%s error=%s",
-                     msg.topic(), msg.key(), err)
+        logger.error(
+            "Delivery failed | topic=%s key=%s error=%s", msg.topic(), msg.key(), err
+        )
     else:
-        logger.debug("Delivered | topic=%s partition=%d offset=%d key=%s",
-                     msg.topic(), msg.partition(), msg.offset(), msg.key())
+        logger.debug(
+            "Delivered | topic=%s partition=%d offset=%d key=%s",
+            msg.topic(),
+            msg.partition(),
+            msg.offset(),
+            msg.key(),
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -172,7 +178,9 @@ def produce_events(
                     delivered = True
                     break
                 except BufferError:
-                    logger.warning("Producer buffer full, polling… (attempt %d)", attempt)
+                    logger.warning(
+                        "Producer buffer full, polling… (attempt %d)", attempt
+                    )
                     producer.poll(1)
                 except KafkaException as exc:
                     logger.error("KafkaException on attempt %d: %s", attempt, exc)
@@ -193,14 +201,18 @@ def produce_events(
         logger.info("Flushing producer…")
         undelivered = producer.flush(timeout=30)
         if undelivered > 0:
-            logger.warning("%d messages not delivered within flush timeout.", undelivered)
+            logger.warning(
+                "%d messages not delivered within flush timeout.", undelivered
+            )
 
     finally:
         engine.dispose()
 
     logger.info(
         "Producer finished. Produced=%d  Errors=%d  Undelivered=%d",
-        total_produced, total_errors, undelivered if 'undelivered' in dir() else 0,
+        total_produced,
+        total_errors,
+        undelivered if "undelivered" in dir() else 0,
     )
     return total_produced
 
@@ -216,7 +228,7 @@ def _parse_args():
     p.add_argument(
         "--since",
         help="Produce events on or after this date (YYYY-MM-DD). "
-             "Useful for historical replay.",
+        "Useful for historical replay.",
     )
     return p.parse_args()
 

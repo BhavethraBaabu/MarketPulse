@@ -28,21 +28,13 @@ def main():
     print(df.isnull().sum())
 
     print("\n5. Duplicate Stock-Date Records:")
-    print(
-        df.duplicated(
-            subset=["ticker", "date"]
-        ).sum()
-    )
+    print(df.duplicated(subset=["ticker", "date"]).sum())
 
     print("\n6. Stock Distribution:")
     print(df["ticker"].value_counts())
 
     print("\n7. Price Statistics:")
-    print(
-        df[
-            ["open", "high", "low", "close", "volume"]
-        ].describe()
-    )
+    print(df[["open", "high", "low", "close", "volume"]].describe())
 
     print("\n8. Invalid Prices:")
     print((df["close"] <= 0).sum())

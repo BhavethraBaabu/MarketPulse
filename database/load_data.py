@@ -27,9 +27,15 @@ def read_stock_data():
     df = pd.read_csv(CSV_PATH)
 
     required_columns = [
-        "ticker", "date", "open", "high",
-        "low", "close", "adj_close",
-        "volume", "ingested_at"
+        "ticker",
+        "date",
+        "open",
+        "high",
+        "low",
+        "close",
+        "adj_close",
+        "volume",
+        "ingested_at",
     ]
 
     missing = set(required_columns) - set(df.columns)
@@ -39,15 +45,9 @@ def read_stock_data():
 
     df = df[required_columns].copy()
 
-    df["date"] = pd.to_datetime(
-        df["date"], errors="raise"
-    ).dt.date
+    df["date"] = pd.to_datetime(df["date"], errors="raise").dt.date
 
-    df["ingested_at"] = pd.to_datetime(
-        df["ingested_at"],
-        utc=True,
-        errors="raise"
-    )
+    df["ingested_at"] = pd.to_datetime(df["ingested_at"], utc=True, errors="raise")
 
     if df.duplicated(["ticker", "date"]).any():
         raise ValueError("Duplicate ticker-date records found.")
@@ -82,16 +82,16 @@ def load_into_postgres(df, engine):
         if_exists="replace",
         index=False,
         chunksize=1000,
-        method="multi"
+        method="multi",
     )
 
     print("Staging table populated.")
 
     with engine.begin() as connection:
-
         # Insert records into the final table.
         # Update existing ticker-date records.
-        connection.execute(text("""
+        connection.execute(
+            text("""
             INSERT INTO stock_prices (
                 ticker,
                 date,
@@ -124,11 +124,10 @@ def load_into_postgres(df, engine):
                 adj_close = EXCLUDED.adj_close,
                 volume = EXCLUDED.volume,
                 ingested_at = EXCLUDED.ingested_at
-        """))
+        """)
+        )
 
-        connection.execute(text(
-            "DROP TABLE stock_prices_staging"
-        ))
+        connection.execute(text("DROP TABLE stock_prices_staging"))
 
     print("Records successfully inserted.")
 
@@ -137,15 +136,16 @@ def verify_data(engine):
     """Verify records in the final table."""
 
     with engine.connect() as connection:
-
-        result = connection.execute(text("""
+        result = connection.execute(
+            text("""
             SELECT
                 COUNT(*) AS total_records,
                 COUNT(DISTINCT ticker) AS total_stocks,
                 MIN(date) AS earliest_date,
                 MAX(date) AS latest_date
             FROM stock_prices
-        """)).fetchone()
+        """)
+        ).fetchone()
 
         print("\n========== DATABASE SUMMARY ==========")
         print(f"Total records: {result[0]}")
@@ -161,10 +161,7 @@ def main():
 
     df = read_stock_data()
 
-    engine = create_engine(
-        DATABASE_URL,
-        pool_pre_ping=True
-    )
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
     try:
         with engine.connect() as connection:

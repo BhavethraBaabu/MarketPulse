@@ -17,23 +17,21 @@ def main():
     if not DATABASE_URL:
         raise ValueError("DATABASE_URL missing from .env")
 
-    engine = create_engine(
-        DATABASE_URL,
-        pool_pre_ping=True
-    )
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
     try:
         with engine.connect() as connection:
-
             # 1. Verify total analytics records.
-            summary = connection.execute(text("""
+            summary = connection.execute(
+                text("""
                 SELECT
                     COUNT(*) AS total_records,
                     COUNT(DISTINCT ticker) AS total_stocks,
                     MIN(date) AS earliest_date,
                     MAX(date) AS latest_date
                 FROM stock_daily_metrics
-            """)).fetchone()
+            """)
+            ).fetchone()
 
             print("\n========== MARKETPULSE ANALYTICS ==========")
             print(f"Total records: {summary.total_records}")
@@ -42,16 +40,19 @@ def main():
             print(f"Latest date: {summary.latest_date}")
 
             # 2. Check for missing daily returns.
-            missing_returns = connection.execute(text("""
+            missing_returns = connection.execute(
+                text("""
                 SELECT COUNT(*)
                 FROM stock_daily_metrics
                 WHERE daily_return_pct IS NULL
-            """)).scalar_one()
+            """)
+            ).scalar_one()
 
             print(f"\nRecords without daily return: {missing_returns}")
 
             # 3. Show stock-level analytics.
-            results = connection.execute(text("""
+            results = connection.execute(
+                text("""
                 SELECT
                     ticker,
                     COUNT(*) AS trading_days,
@@ -65,7 +66,8 @@ def main():
                 FROM stock_daily_metrics
                 GROUP BY ticker
                 ORDER BY ticker
-            """)).fetchall()
+            """)
+            ).fetchall()
 
             print("\n========== STOCK ANALYTICS SUMMARY ==========")
 
@@ -79,7 +81,8 @@ def main():
                 )
 
             # 4. Verify duplicate ticker-date records.
-            duplicates = connection.execute(text("""
+            duplicates = connection.execute(
+                text("""
                 SELECT COUNT(*)
                 FROM (
                     SELECT ticker, date
@@ -87,7 +90,8 @@ def main():
                     GROUP BY ticker, date
                     HAVING COUNT(*) > 1
                 ) AS duplicate_records
-            """)).scalar_one()
+            """)
+            ).scalar_one()
 
             print(f"\nDuplicate ticker-date records: {duplicates}")
 

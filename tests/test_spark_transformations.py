@@ -14,8 +14,6 @@ These tests run PySpark in local mode (no cluster needed) and cover:
 """
 
 import os
-import math
-from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -82,11 +80,24 @@ def pg_df():
 
 
 EXPECTED_COLUMNS = {
-    "ticker", "date", "open", "high", "low", "close", "adj_close",
-    "volume", "ingested_at", "previous_close", "daily_return_pct",
-    "moving_avg_7", "moving_avg_30", "volatility_30d_pct",
-    "avg_volume_prev_30d", "volume_stddev_prev_30d",
-    "volume_zscore", "volume_anomaly",
+    "ticker",
+    "date",
+    "open",
+    "high",
+    "low",
+    "close",
+    "adj_close",
+    "volume",
+    "ingested_at",
+    "previous_close",
+    "daily_return_pct",
+    "moving_avg_7",
+    "moving_avg_30",
+    "volatility_30d_pct",
+    "avg_volume_prev_30d",
+    "volume_stddev_prev_30d",
+    "volume_zscore",
+    "volume_anomaly",
 }
 
 EXPECTED_TICKERS = {"AAPL", "AMZN", "GOOGL", "MSFT", "NVDA"}
@@ -157,9 +168,7 @@ def test_null_counts_as_expected(spark_df):
 
 def test_no_negative_or_zero_prices(spark_df):
     for col in ["open", "high", "low", "close"]:
-        assert (spark_df[col] <= 0).sum() == 0, (
-            f"Non-positive values found in {col}."
-        )
+        assert (spark_df[col] <= 0).sum() == 0, f"Non-positive values found in {col}."
 
 
 def test_volume_non_negative(spark_df):
@@ -167,9 +176,7 @@ def test_volume_non_negative(spark_df):
 
 
 def test_volume_anomaly_is_boolean(spark_df):
-    assert spark_df["volume_anomaly"].dtype == bool, (
-        "volume_anomaly should be boolean."
-    )
+    assert spark_df["volume_anomaly"].dtype == bool, "volume_anomaly should be boolean."
 
 
 # ---------------------------------------------------------------------------
@@ -207,7 +214,7 @@ def test_moving_avg_7_window(spark_df):
     """7-day MA should equal mean of current + 6 prior close prices."""
     aapl = _aapl(spark_df)
     for i in range(6, min(50, len(aapl))):
-        window_prices = aapl.loc[max(0, i - 6):i, "close"].values
+        window_prices = aapl.loc[max(0, i - 6) : i, "close"].values
         expected = window_prices.mean()
         actual = aapl.loc[i, "moving_avg_7"]
         assert abs(actual - expected) < 0.0001, (
@@ -219,7 +226,7 @@ def test_moving_avg_30_window(spark_df):
     """30-day MA should equal mean of current + 29 prior close prices."""
     aapl = _aapl(spark_df)
     for i in range(29, min(80, len(aapl))):
-        window_prices = aapl.loc[max(0, i - 29):i, "close"].values
+        window_prices = aapl.loc[max(0, i - 29) : i, "close"].values
         expected = window_prices.mean()
         actual = aapl.loc[i, "moving_avg_30"]
         assert abs(actual - expected) < 0.0001, (
@@ -242,9 +249,7 @@ def test_volume_anomaly_count_reasonable(spark_df):
     anomaly_count = int(spark_df["volume_anomaly"].sum())
     ratio = anomaly_count / total
     assert anomaly_count > 0, "Expected at least one volume anomaly."
-    assert ratio <= 0.10, (
-        f"Volume anomaly rate {ratio:.4f} is implausibly high (>10%)."
-    )
+    assert ratio <= 0.10, f"Volume anomaly rate {ratio:.4f} is implausibly high (>10%)."
 
 
 # ---------------------------------------------------------------------------
@@ -256,9 +261,9 @@ def test_row_count_matches_postgres(spark_df, pg_df):
     # Compare only rows present in both (inner join), since ingestion may add rows
     # between Spark run and test execution
     merged = pd.merge(
-        spark_df[["ticker","date"]],
-        pg_df[["ticker","date"]],
-        on=["ticker","date"],
+        spark_df[["ticker", "date"]],
+        pg_df[["ticker", "date"]],
+        on=["ticker", "date"],
     )
     assert len(merged) >= 3655, (
         f"Inner-join row count {len(merged)} is below expected minimum 3655."
@@ -275,9 +280,7 @@ def test_daily_return_matches_postgres(spark_df, pg_df):
     )
     diff = (merged["daily_return_pct_spark"] - merged["daily_return_pct_pg"]).abs()
     max_diff = diff.dropna().max()
-    assert max_diff < 0.001, (
-        f"daily_return_pct max diff vs PostgreSQL: {max_diff:.8f}"
-    )
+    assert max_diff < 0.001, f"daily_return_pct max diff vs PostgreSQL: {max_diff:.8f}"
 
 
 def test_moving_avg_7_matches_postgres(spark_df, pg_df):
@@ -289,9 +292,7 @@ def test_moving_avg_7_matches_postgres(spark_df, pg_df):
     )
     diff = (merged["moving_avg_7_spark"] - merged["moving_avg_7_pg"]).abs()
     max_diff = diff.dropna().max()
-    assert max_diff < 0.001, (
-        f"moving_avg_7 max diff vs PostgreSQL: {max_diff:.8f}"
-    )
+    assert max_diff < 0.001, f"moving_avg_7 max diff vs PostgreSQL: {max_diff:.8f}"
 
 
 def test_moving_avg_30_matches_postgres(spark_df, pg_df):
@@ -303,9 +304,7 @@ def test_moving_avg_30_matches_postgres(spark_df, pg_df):
     )
     diff = (merged["moving_avg_30_spark"] - merged["moving_avg_30_pg"]).abs()
     max_diff = diff.dropna().max()
-    assert max_diff < 0.001, (
-        f"moving_avg_30 max diff vs PostgreSQL: {max_diff:.8f}"
-    )
+    assert max_diff < 0.001, f"moving_avg_30 max diff vs PostgreSQL: {max_diff:.8f}"
 
 
 def test_volatility_matches_postgres(spark_df, pg_df):
@@ -315,9 +314,7 @@ def test_volatility_matches_postgres(spark_df, pg_df):
         on=["ticker", "date"],
         suffixes=("_spark", "_pg"),
     )
-    diff = (
-        merged["volatility_30d_pct_spark"] - merged["volatility_30d_pct_pg"]
-    ).abs()
+    diff = (merged["volatility_30d_pct_spark"] - merged["volatility_30d_pct_pg"]).abs()
     max_diff = diff.dropna().max()
     assert max_diff < 0.001, (
         f"volatility_30d_pct max diff vs PostgreSQL: {max_diff:.8f}"
@@ -331,10 +328,8 @@ def test_volume_anomaly_matches_postgres(spark_df, pg_df):
         on=["ticker", "date"],
         suffixes=("_spark", "_pg"),
     )
-    mismatch = merged[
-        merged["volume_anomaly_spark"] != merged["volume_anomaly_pg"]
-    ]
+    mismatch = merged[merged["volume_anomaly_spark"] != merged["volume_anomaly_pg"]]
     assert len(mismatch) == 0, (
         f"volume_anomaly disagrees with PostgreSQL on {len(mismatch)} rows:\n"
-        f"{mismatch[['ticker','date']].head(5).to_string()}"
+        f"{mismatch[['ticker', 'date']].head(5).to_string()}"
     )

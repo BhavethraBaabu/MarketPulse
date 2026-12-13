@@ -26,7 +26,7 @@ def fetch_stock_data(ticker: str) -> pd.DataFrame:
         end=END_DATE,
         interval="1d",
         auto_adjust=False,
-        progress=False
+        progress=False,
     )
 
     if data.empty:
@@ -38,10 +38,7 @@ def fetch_stock_data(ticker: str) -> pd.DataFrame:
 
     data = data.reset_index()
 
-    data.columns = [
-        str(column).lower().replace(" ", "_")
-        for column in data.columns
-    ]
+    data.columns = [str(column).lower().replace(" ", "_") for column in data.columns]
 
     data["ticker"] = ticker
     data["ingested_at"] = datetime.now(timezone.utc)
@@ -58,10 +55,7 @@ def main():
             stock_data = fetch_stock_data(ticker)
             all_data.append(stock_data)
 
-            print(
-                f"{ticker}: "
-                f"{len(stock_data)} records downloaded"
-            )
+            print(f"{ticker}: {len(stock_data)} records downloaded")
 
         except Exception as error:
             failed_tickers.append(ticker)

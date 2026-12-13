@@ -22,28 +22,42 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 @pytest.fixture
 def sample_df():
     """Minimal DataFrame mirroring the dashboard query schema."""
-    return pd.DataFrame({
-        "ticker": ["AAPL", "AAPL", "AAPL", "MSFT", "MSFT", "MSFT"],
-        "date": pd.to_datetime([
-            "2024-01-02", "2024-01-03", "2024-01-04",
-            "2024-01-02", "2024-01-03", "2024-01-04",
-        ]),
-        "close": [185.64, 184.25, 182.00, 374.02, 375.80, 377.50],
-        "previous_close": [None, 185.64, 184.25, None, 374.02, 375.80],
-        "daily_return_pct": [None, -0.748, -1.220, None, 0.479, 0.453],
-        "moving_avg_7": [185.64, 184.95, 183.96, 374.02, 374.91, 375.77],
-        "moving_avg_30": [185.64, 184.95, 183.96, 374.02, 374.91, 375.77],
-        "volatility_30d_pct": [None, None, 0.337, None, None, 0.019],
-        "volume_zscore": [None, 0.5, 1.2, None, 3.5, 0.8],
-        "volume_anomaly": [False, False, False, False, True, False],
-        "highest_close_rank": [1, 2, 3, 1, 2, 3],
-        "lowest_close_rank": [3, 2, 1, 3, 2, 1],
-        "volume": [82_488_700, 58_414_500, 61_000_000,
-                   20_000_000, 55_000_000, 21_000_000],
-        "open":  [186.0, 184.5, 182.5, 374.0, 375.5, 377.0],
-        "high":  [188.0, 185.0, 183.0, 376.0, 377.0, 378.5],
-        "low":   [183.0, 183.0, 181.0, 372.0, 374.0, 376.0],
-    })
+    return pd.DataFrame(
+        {
+            "ticker": ["AAPL", "AAPL", "AAPL", "MSFT", "MSFT", "MSFT"],
+            "date": pd.to_datetime(
+                [
+                    "2024-01-02",
+                    "2024-01-03",
+                    "2024-01-04",
+                    "2024-01-02",
+                    "2024-01-03",
+                    "2024-01-04",
+                ]
+            ),
+            "close": [185.64, 184.25, 182.00, 374.02, 375.80, 377.50],
+            "previous_close": [None, 185.64, 184.25, None, 374.02, 375.80],
+            "daily_return_pct": [None, -0.748, -1.220, None, 0.479, 0.453],
+            "moving_avg_7": [185.64, 184.95, 183.96, 374.02, 374.91, 375.77],
+            "moving_avg_30": [185.64, 184.95, 183.96, 374.02, 374.91, 375.77],
+            "volatility_30d_pct": [None, None, 0.337, None, None, 0.019],
+            "volume_zscore": [None, 0.5, 1.2, None, 3.5, 0.8],
+            "volume_anomaly": [False, False, False, False, True, False],
+            "highest_close_rank": [1, 2, 3, 1, 2, 3],
+            "lowest_close_rank": [3, 2, 1, 3, 2, 1],
+            "volume": [
+                82_488_700,
+                58_414_500,
+                61_000_000,
+                20_000_000,
+                55_000_000,
+                21_000_000,
+            ],
+            "open": [186.0, 184.5, 182.5, 374.0, 375.5, 377.0],
+            "high": [188.0, 185.0, 183.0, 376.0, 377.0, 378.5],
+            "low": [183.0, 183.0, 181.0, 372.0, 374.0, 376.0],
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -61,9 +75,7 @@ def compute_kpis(df: pd.DataFrame) -> dict:
         "total_records": len(df),
         "date_range_days": int((df["date"].max() - df["date"].min()).days),
         "latest_avg_return": float(avg_ret) if pd.notna(avg_ret) else None,
-        "anomaly_count": int(
-            df["volume_anomaly"].fillna(False).astype(bool).sum()
-        ),
+        "anomaly_count": int(df["volume_anomaly"].fillna(False).astype(bool).sum()),
         "latest_date": latest_date,
     }
 
@@ -96,22 +108,26 @@ def test_kpis_latest_avg_return(sample_df):
 
 
 def test_kpis_handles_all_null_returns():
-    df = pd.DataFrame({
-        "ticker": ["AAPL"],
-        "date": pd.to_datetime(["2024-01-02"]),
-        "close": [185.0],
-        "previous_close": [None],
-        "daily_return_pct": [None],
-        "moving_avg_7": [185.0],
-        "moving_avg_30": [185.0],
-        "volatility_30d_pct": [None],
-        "volume_zscore": [None],
-        "volume_anomaly": [False],
-        "highest_close_rank": [1],
-        "lowest_close_rank": [1],
-        "volume": [1_000_000],
-        "open": [185.0], "high": [186.0], "low": [184.0],
-    })
+    df = pd.DataFrame(
+        {
+            "ticker": ["AAPL"],
+            "date": pd.to_datetime(["2024-01-02"]),
+            "close": [185.0],
+            "previous_close": [None],
+            "daily_return_pct": [None],
+            "moving_avg_7": [185.0],
+            "moving_avg_30": [185.0],
+            "volatility_30d_pct": [None],
+            "volume_zscore": [None],
+            "volume_anomaly": [False],
+            "highest_close_rank": [1],
+            "lowest_close_rank": [1],
+            "volume": [1_000_000],
+            "open": [185.0],
+            "high": [186.0],
+            "low": [184.0],
+        }
+    )
     kpis = compute_kpis(df)
     assert kpis["latest_avg_return"] is None
 
@@ -123,8 +139,15 @@ def test_kpis_handles_all_null_returns():
 
 def latest_prices_table(df: pd.DataFrame) -> pd.DataFrame:
     idx = df.groupby("ticker")["date"].idxmax()
-    cols = ["ticker", "date", "close", "daily_return_pct",
-            "moving_avg_7", "moving_avg_30", "volatility_30d_pct"]
+    cols = [
+        "ticker",
+        "date",
+        "close",
+        "daily_return_pct",
+        "moving_avg_7",
+        "moving_avg_30",
+        "volatility_30d_pct",
+    ]
     return df.loc[idx, cols].sort_values("ticker").reset_index(drop=True)
 
 
@@ -193,9 +216,7 @@ def test_date_filter_reduces_rows(sample_df):
 
 
 def test_anomaly_filter(sample_df):
-    anomalies = sample_df[
-        sample_df["volume_anomaly"].fillna(False).astype(bool)
-    ]
+    anomalies = sample_df[sample_df["volume_anomaly"].fillna(False).astype(bool)]
     assert len(anomalies) == 1
     assert anomalies.iloc[0]["ticker"] == "MSFT"
     assert anomalies.iloc[0]["volume_zscore"] == pytest.approx(3.5)
@@ -219,7 +240,8 @@ def live_df():
             pytest.skip("DATABASE_URL not set.")
         engine = create_engine(url, pool_pre_ping=True)
         with engine.connect() as conn:
-            df = pd.read_sql(text("""
+            df = pd.read_sql(
+                text("""
                 SELECT m.ticker, m.date, m.close, m.previous_close,
                        m.daily_return_pct, m.moving_avg_7, m.moving_avg_30,
                        m.volatility_30d_pct, m.volume_zscore, m.volume_anomaly,
@@ -229,7 +251,9 @@ def live_df():
                 JOIN public.stock_prices sp
                   ON m.ticker = sp.ticker AND m.date = sp.date
                 ORDER BY m.date, m.ticker
-            """), conn)
+            """),
+                conn,
+            )
         engine.dispose()
         df["date"] = pd.to_datetime(df["date"])
         return df

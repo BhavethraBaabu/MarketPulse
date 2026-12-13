@@ -58,9 +58,7 @@ def run_validation():
     failed = int(failed_match.group(1)) if failed_match else 0
 
     status = (
-        "PASSED"
-        if result.returncode == 0 and total > 0 and failed == 0
-        else "FAILED"
+        "PASSED" if result.returncode == 0 and total > 0 and failed == 0 else "FAILED"
     )
 
     report = {
@@ -94,13 +92,15 @@ def run_validation():
         if not history_exists:
             writer.writeheader()
 
-        writer.writerow({
-            "timestamp_utc": timestamp.isoformat(),
-            "status": status,
-            "total_checks": total,
-            "passed_checks": passed,
-            "failed_checks": failed,
-        })
+        writer.writerow(
+            {
+                "timestamp_utc": timestamp.isoformat(),
+                "status": status,
+                "total_checks": total,
+                "passed_checks": passed,
+                "failed_checks": failed,
+            }
+        )
 
     logger.info("Validation status: %s", status)
     logger.info("Checks passed: %s/%s", passed, total)

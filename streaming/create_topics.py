@@ -53,7 +53,10 @@ def create_topics() -> bool:
             future.result()
             logger.info("Topic created: %s", topic)
         except Exception as exc:
-            if "TOPIC_ALREADY_EXISTS" in str(exc) or "already exists" in str(exc).lower():
+            if (
+                "TOPIC_ALREADY_EXISTS" in str(exc)
+                or "already exists" in str(exc).lower()
+            ):
                 logger.info("Topic already exists (skipping): %s", topic)
             else:
                 logger.error("Failed to create topic %s: %s", topic, exc)
