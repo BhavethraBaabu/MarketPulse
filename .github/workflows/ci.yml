@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  unit-tests:
+    name: Unit Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Set up Java 21 (required by PySpark)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run dashboard unit tests
+        # Integration tests auto-skip when DATABASE_URL is not set.
+        run: |
+          python -m pytest tests/test_dashboard.py -v \
+            --tb=short \
+            -k "not integration"
+
+      - name: Run Kafka unit tests
+        # Integration tests auto-skip when Kafka broker is unreachable.
+        run: |
+          python -m pytest tests/test_kafka.py -v \
+            --tb=short \
+            -k "not integration"
+
+      - name: Validate Spark test file imports
+        # Parquet output does not exist in CI so all Spark tests are skipped,
+        # but we still verify the file imports cleanly.
+        run: python -c "import tests.test_spark_transformations"
+
+  lint:
+    name: Lint / Format Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install linting tools
+        run: pip install ruff
+
+      - name: Run ruff (lint)
+        run: ruff check . --select E,F,W --ignore E501 --exclude venv/,dbt/
+
+      - name: Run ruff (format check)
+        run: ruff format --check . --exclude venv/ --exclude dbt/

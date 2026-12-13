@@ -1,8 +1,82 @@
+# ============================================================
+# MarketPulse — .gitignore
+# ============================================================
+
+# --- Python ---
 venv/
 __pycache__/
-.env
-.pytest_cache/
-.DS_Store
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
 
+# --- Testing ---
+.pytest_cache/
+**/.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# --- Environment & secrets ---
+.env
+*.env.local
+*.env.production
+secrets/
+credentials/
+
+# --- Data files ---
 data/raw/*
 data/processed/*
+data/quality_reports/*.json
+data/quality_reports/*.log
+!data/quality_reports/quality_history.csv
+
+# --- Spark ---
+data/processed/spark_stock_metrics/
+*.parquet
+*.snappy.parquet
+
+# --- dbt ---
+dbt/marketpulse_dbt/target/
+dbt/marketpulse_dbt/dbt_packages/
+dbt/marketpulse_dbt/logs/
+
+# --- Airflow ---
+airflow-home/
+~/airflow-home/
+*.db
+airflow.cfg
+airflow_local_settings.py
+
+# --- Kafka ---
+kafka-logs/
+
+# --- Logs ---
+logs/
+*.log
+*.log.*
+
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Node (if any frontend added) ---
+node_modules/
+
+# --- Project tooling ---
+artifacts/
+.claude/
+config/

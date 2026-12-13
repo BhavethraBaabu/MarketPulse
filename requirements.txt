@@ -1,3 +1,11 @@
+# ============================================================
+# MarketPulse — Python dependencies (MarketPulse venv)
+# Install: pip install -r requirements.txt
+#
+# Airflow is in a SEPARATE venv at ~/airflow-venv
+# See README.md → Airflow Setup for installation instructions.
+# ============================================================
+
 altair==6.3.0
 anyio==4.16.0
 attrs==26.1.0
@@ -28,10 +36,12 @@ plotly==7.2.0
 pluggy==1.7.0
 protobuf==7.36.2
 psycopg2-binary==2.9.13
+py4j==0.10.9.9
 pyarrow==26.0.1
 pycparser==3.12
 pydeck==0.9.3
 Pygments==2.21.0
+pyspark==4.0.0
 pytest==9.2.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
