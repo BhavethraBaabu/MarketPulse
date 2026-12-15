@@ -6,6 +6,7 @@ Data source : analytics.fct_stock_daily_metrics  (dbt mart)
 """
 
 import os
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -14,6 +15,17 @@ import plotly.graph_objects as go
 import streamlit as st
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
+
+# Project root on sys.path so quality.data_freshness can be imported.
+_PROJ = Path(__file__).resolve().parent.parent
+if str(_PROJ) not in sys.path:
+    sys.path.insert(0, str(_PROJ))
+
+from quality.data_freshness import (  # noqa: E402
+    TICKERS as _FRESHNESS_TICKERS,
+    evaluate_freshness,
+    fetch_ticker_freshness,
+)
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -483,6 +495,83 @@ with st.expander("View Analytics Dataset"):
         df.sort_values("date", ascending=False),
         use_container_width=True,
         hide_index=True,
+    )
+
+st.divider()
+
+# ---------------------------------------------------------------------------
+# Data Freshness Monitor
+# ---------------------------------------------------------------------------
+
+st.subheader("Data Freshness Monitor")
+
+
+
+@st.cache_data(ttl=300)
+def load_freshness_summary() -> dict:
+    """Query the database for freshness data and evaluate all tickers."""
+    try:
+        engine = get_engine()
+        ticker_data = fetch_ticker_freshness(engine)
+        return evaluate_freshness(ticker_data, _FRESHNESS_TICKERS)
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+freshness = load_freshness_summary()
+
+if "error" in freshness:
+    st.warning(f"Freshness check unavailable: {freshness['error']}")
+else:
+    _summary = freshness["summary"]
+    _status = _summary["overall_status"]
+
+    _status_color = {"HEALTHY": "🟢", "DEGRADED": "🟡", "CRITICAL": "🔴"}.get(
+        _status, "⚪"
+    )
+
+    fc1, fc2, fc3, fc4 = st.columns(4)
+    fc1.metric("Overall Status", f"{_status_color} {_status}")
+    fc2.metric("Fresh Tickers", _summary["fresh"])
+    fc3.metric("Stale Tickers", _summary["stale"])
+    fc4.metric("Missing Tickers", _summary["missing"])
+
+    _ticker_rows = []
+    for _t in freshness["tickers"]:
+        _behind = _t["trading_days_behind"]
+        _ticker_rows.append(
+            {
+                "Ticker": _t["ticker"],
+                "Status": _t["status"],
+                "Latest Date": _t["latest_date"] or "—",
+                "Expected Trading Date": _t["expected_trading_date"],
+                "Trading Days Behind": _behind if _behind is not None else "N/A",
+                "Last Ingested At": (
+                    _t["latest_ingested_at"][:19].replace("T", " ")
+                    if _t["latest_ingested_at"]
+                    else "—"
+                ),
+            }
+        )
+
+    _freshness_df = pd.DataFrame(_ticker_rows)
+
+    def _highlight_status(row):
+        color = {"FRESH": "#d4edda", "STALE": "#fff3cd", "MISSING": "#f8d7da"}.get(
+            row["Status"], ""
+        )
+        return [f"background-color: {color}"] * len(row)
+
+    st.dataframe(
+        _freshness_df.style.apply(_highlight_status, axis=1),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    st.caption(
+        f"Reference trading date: **{freshness['reference_date']}** | "
+        f"Stale threshold: {freshness['stale_threshold_trading_days']} trading day(s) | "
+        f"Checked at: {freshness['timestamp_utc'][:19].replace('T', ' ')} UTC"
     )
 
 st.caption(

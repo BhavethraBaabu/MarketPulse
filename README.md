@@ -97,7 +97,8 @@ MarketPulse/
 │   └── validate_data.py             # CSV validation
 ├── quality/
 │   ├── validate_pipeline.py         # PostgreSQL quality checks
-│   └── monitor_pipeline.py          # Monitoring + JSON/CSV reports
+│   ├── monitor_pipeline.py          # Monitoring + JSON/CSV reports
+│   └── data_freshness.py            # Data freshness (NYSE holiday-aware)
 ├── spark/
 │   └── stock_transformations.py     # PySpark analytics → Parquet
 ├── streaming/
@@ -110,7 +111,8 @@ MarketPulse/
 │   ├── test_spark_transformations.py  # 22 Spark tests
 │   ├── test_dashboard.py              # 21 dashboard tests
 │   ├── test_kafka.py                  # 29 Kafka tests
-│   └── test_airflow_dag.py            # 28 Airflow DAG tests
+│   ├── test_airflow_dag.py            # 29 Airflow DAG tests
+│   └── test_data_freshness.py         # 71 data freshness tests
 ├── transformations/
 │   ├── daily_stock_metrics.sql      # Analytics SQL
 │   ├── analysis_queries.sql         # Ad-hoc queries
@@ -300,13 +302,39 @@ python quality/monitor_pipeline.py
 
 ---
 
+## Data Freshness Monitoring
+
+Queries PostgreSQL to determine whether each ticker's data is current,
+correctly accounting for US NYSE weekends and market holidays.
+
+| Status | Meaning |
+|--------|---------|
+| `FRESH` | Latest date equals the expected trading day (0 days behind) |
+| `STALE` | Latest date is behind by one or more trading days |
+| `MISSING` | No rows in the database for the ticker |
+| **`HEALTHY`** | All tickers are fresh |
+| **`DEGRADED`** | At least one ticker is stale or missing |
+| **`CRITICAL`** | All tickers are missing |
+
+```bash
+source venv/bin/activate
+python quality/data_freshness.py
+# Reports saved to: data/freshness_reports/
+```
+
+The Streamlit dashboard includes a **Data Freshness Monitor** section with
+colour-coded per-ticker rows (green=FRESH, yellow=STALE, red=MISSING).
+The Airflow DAG runs `check_data_freshness` as Task 14 (the final task).
+
+---
+
 ## Testing
 
 ### MarketPulse venv tests (Spark, Dashboard, Kafka)
 
 ```bash
 source venv/bin/activate
-python -m pytest tests/test_spark_transformations.py tests/test_dashboard.py tests/test_kafka.py -v
+python -m pytest tests/test_spark_transformations.py tests/test_dashboard.py tests/test_kafka.py tests/test_data_freshness.py -v
 ```
 
 ### Airflow DAG tests (requires airflow-venv)
@@ -326,8 +354,9 @@ AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=sqlite:////Users/yourname/airflow-home/airfl
 | test_spark_transformations.py | 22 | 22 passed |
 | test_dashboard.py | 21 | 21 passed |
 | test_kafka.py | 29 | 29 passed |
-| test_airflow_dag.py | 28 | 28 passed |
-| **Total** | **100** | **100 passed** |
+| test_airflow_dag.py | 29 | 29 passed |
+| test_data_freshness.py | 71 | 71 passed |
+| **Total** | **172** | **172 passed** |
 
 ---
 
@@ -389,5 +418,5 @@ Or run components individually in order:
 3. **Airflow** is configured for manual triggers only (`schedule=None`). Add a cron schedule for production.
 4. **Spark** runs in local mode (`local[*]`). For large datasets, configure a cluster.
 5. **dbt** writes to the `analytics` schema; the dashboard reads from that schema via a JOIN with `public.stock_prices` for volume data.
-6. **Data freshness**: the ingestion window ends at the date of the last fetch. Run `incremental_fetch.py` to update.
+6. **Data freshness**: run `python quality/data_freshness.py` to generate a JSON freshness report. The Streamlit dashboard shows a live freshness panel. The Airflow DAG runs `check_data_freshness` as the final task (Task 14).
 7. **Python 3.13 / Airflow**: Airflow 3.0 officially supports Python 3.9-3.12. The Airflow venv uses Python 3.12.

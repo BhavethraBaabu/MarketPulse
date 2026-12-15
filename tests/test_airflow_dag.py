@@ -27,6 +27,7 @@ EXPECTED_TASK_IDS = {
     "dbt_test",
     "verify_analytics",
     "generate_monitoring",
+    "check_data_freshness",
 }
 
 
@@ -95,9 +96,9 @@ def test_dag_has_marketpulse_tag(dag):
 # ---------------------------------------------------------------------------
 
 
-def test_dag_has_13_tasks(dag):
-    assert len(dag.tasks) == 13, (
-        f"Expected 13 tasks, got {len(dag.tasks)}: {[t.task_id for t in dag.tasks]}"
+def test_dag_has_14_tasks(dag):
+    assert len(dag.tasks) == 14, (
+        f"Expected 14 tasks, got {len(dag.tasks)}: {[t.task_id for t in dag.tasks]}"
     )
 
 
@@ -192,9 +193,16 @@ def test_verify_depends_on_dbt_test(dag):
     assert "dbt_test" in _upstream_ids(_task(dag, "verify_analytics"))
 
 
-def test_monitoring_is_last_task(dag):
+def test_monitoring_upstream_is_verify_analytics(dag):
     assert "verify_analytics" in _upstream_ids(_task(dag, "generate_monitoring"))
-    assert _downstream_ids(_task(dag, "generate_monitoring")) == set()
+
+
+def test_freshness_depends_on_monitoring(dag):
+    assert "generate_monitoring" in _upstream_ids(_task(dag, "check_data_freshness"))
+
+
+def test_freshness_is_last_task(dag):
+    assert _downstream_ids(_task(dag, "check_data_freshness")) == set()
 
 
 def test_no_cycles(dag):

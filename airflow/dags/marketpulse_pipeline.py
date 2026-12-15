@@ -1,7 +1,7 @@
 """
 MarketPulse — End-to-End Data Pipeline DAG
 
-Orchestrates 13 tasks in dependency order:
+Orchestrates 14 tasks in dependency order:
 
   Task 1  fetch_stock_data        – incremental yfinance ingestion
   Task 2  validate_stock_data     – raw CSV validation
@@ -16,6 +16,7 @@ Orchestrates 13 tasks in dependency order:
   Task 11 dbt_test                – run dbt schema + custom tests
   Task 12 verify_analytics        – final analytics verification
   Task 13 generate_monitoring     – quality monitoring report + history CSV
+  Task 14 check_data_freshness    – data freshness report (NYSE holiday-aware)
 
 Trigger: Manual (schedule=None)
 Retries: 2 per task with 2-minute backoff (default_args)
@@ -211,6 +212,17 @@ with DAG(
     )
 
     # ------------------------------------------------------------------
+    # Task 14 — Data freshness check (NYSE holiday-aware)
+    # ------------------------------------------------------------------
+    check_data_freshness = BashOperator(
+        task_id="check_data_freshness",
+        bash_command=(
+            f"cd {PROJECT_ROOT} && {PYTHON_BIN} quality/data_freshness.py"
+        ),
+        trigger_rule="all_done",  # Run even if upstream tasks fail (report state)
+    )
+
+    # ------------------------------------------------------------------
     # Task dependency chain
     # ------------------------------------------------------------------
     (
@@ -227,4 +239,5 @@ with DAG(
         >> dbt_test
         >> verify_analytics
         >> generate_monitoring
+        >> check_data_freshness
     )
