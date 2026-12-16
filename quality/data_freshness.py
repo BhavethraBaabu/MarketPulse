@@ -68,9 +68,9 @@ def _easter(year: int) -> date:
 
 def _observed(holiday: date) -> date:
     """Shift a weekend holiday to the nearest weekday (Friday or Monday)."""
-    if holiday.weekday() == 5:   # Saturday → Friday
+    if holiday.weekday() == 5:  # Saturday → Friday
         return holiday - timedelta(days=1)
-    if holiday.weekday() == 6:   # Sunday → Monday
+    if holiday.weekday() == 6:  # Sunday → Monday
         return holiday + timedelta(days=1)
     return holiday
 
@@ -94,15 +94,15 @@ def us_nyse_holidays(year: int) -> frozenset:
     """Return a frozenset of US NYSE market holiday dates for the given year."""
     good_friday = _easter(year) - timedelta(days=2)
     holidays = {
-        _observed(date(year, 1, 1)),          # New Year's Day
-        _nth_weekday(year, 1, 0, 3),          # MLK Day          (3rd Mon Jan)
-        _nth_weekday(year, 2, 0, 3),          # Presidents' Day  (3rd Mon Feb)
-        good_friday,                           # Good Friday      (Fri before Easter)
-        _last_weekday_of_month(year, 5, 0),   # Memorial Day     (last Mon May)
-        _observed(date(year, 7, 4)),           # Independence Day
-        _nth_weekday(year, 9, 0, 1),           # Labor Day        (1st Mon Sep)
-        _nth_weekday(year, 11, 3, 4),          # Thanksgiving     (4th Thu Nov)
-        _observed(date(year, 12, 25)),         # Christmas Day
+        _observed(date(year, 1, 1)),  # New Year's Day
+        _nth_weekday(year, 1, 0, 3),  # MLK Day          (3rd Mon Jan)
+        _nth_weekday(year, 2, 0, 3),  # Presidents' Day  (3rd Mon Feb)
+        good_friday,  # Good Friday      (Fri before Easter)
+        _last_weekday_of_month(year, 5, 0),  # Memorial Day     (last Mon May)
+        _observed(date(year, 7, 4)),  # Independence Day
+        _nth_weekday(year, 9, 0, 1),  # Labor Day        (1st Mon Sep)
+        _nth_weekday(year, 11, 3, 4),  # Thanksgiving     (4th Thu Nov)
+        _observed(date(year, 12, 25)),  # Christmas Day
     }
     # Juneteenth National Independence Day (June 19) — observed from 2022
     if year >= 2022:
@@ -112,7 +112,7 @@ def us_nyse_holidays(year: int) -> frozenset:
 
 def is_trading_day(d: date) -> bool:
     """Return True if *d* is a US NYSE trading day (weekday and not a holiday)."""
-    if d.weekday() >= 5:                      # Saturday (5) or Sunday (6)
+    if d.weekday() >= 5:  # Saturday (5) or Sunday (6)
         return False
     return d not in us_nyse_holidays(d.year)
 
@@ -175,10 +175,7 @@ def fetch_ticker_freshness(engine) -> dict:
     """
     with engine.connect() as conn:
         rows = conn.execute(_FRESHNESS_QUERY, {"tickers": TICKERS}).fetchall()
-    return {
-        row.ticker: (row.latest_date, row.latest_ingested_at)
-        for row in rows
-    }
+    return {row.ticker: (row.latest_date, row.latest_ingested_at) for row in rows}
 
 
 # ---------------------------------------------------------------------------

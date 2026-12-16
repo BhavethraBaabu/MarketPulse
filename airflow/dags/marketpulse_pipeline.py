@@ -216,9 +216,7 @@ with DAG(
     # ------------------------------------------------------------------
     check_data_freshness = BashOperator(
         task_id="check_data_freshness",
-        bash_command=(
-            f"cd {PROJECT_ROOT} && {PYTHON_BIN} quality/data_freshness.py"
-        ),
+        bash_command=(f"cd {PROJECT_ROOT} && {PYTHON_BIN} quality/data_freshness.py"),
         trigger_rule="all_done",  # Run even if upstream tasks fail (report state)
     )
 

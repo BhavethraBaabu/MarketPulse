@@ -294,7 +294,7 @@ class TestEvaluateFreshnessStaleData:
         # Expected trading day = 2024-01-08 (Monday)
         # AAPL fresh (at expected day), others 3 trading days behind (Jan 3)
         expected_day = date(2024, 1, 8)
-        stale_day = date(2024, 1, 3)   # Wednesday; 3 trading days before Jan 8
+        stale_day = date(2024, 1, 3)  # Wednesday; 3 trading days before Jan 8
         ingested_fresh = datetime(2024, 1, 8, 20, 0, 0, tzinfo=timezone.utc)
         ingested_stale = datetime(2024, 1, 3, 20, 0, 0, tzinfo=timezone.utc)
         data = {
@@ -391,9 +391,7 @@ class TestEvaluateFreshnessMissingTickers:
                 assert t["latest_date"] is None
 
     def test_overall_status_degraded_with_one_missing(self):
-        ticker_data = {
-            t: (date(2024, 1, 8), None) for t in TICKERS if t != "NVDA"
-        }
+        ticker_data = {t: (date(2024, 1, 8), None) for t in TICKERS if t != "NVDA"}
         report = evaluate_freshness(
             ticker_data,
             TICKERS,
@@ -576,9 +574,11 @@ class TestGenerateFreshnessReport:
             "Row",
             (),
             {
-                "__init__": lambda self, ticker, ld, ia: setattr(self, "ticker", ticker)
-                or setattr(self, "latest_date", ld)
-                or setattr(self, "latest_ingested_at", ia),
+                "__init__": lambda self, ticker, ld, ia: (
+                    setattr(self, "ticker", ticker)
+                    or setattr(self, "latest_date", ld)
+                    or setattr(self, "latest_ingested_at", ia)
+                ),
             },
         )
 
@@ -590,9 +590,7 @@ class TestGenerateFreshnessReport:
         orig_report_dir = df_mod.REPORT_DIR
         df_mod.REPORT_DIR = tmp_path
         try:
-            report, report_path = df_mod.generate_freshness_report(
-                engine=mock_engine
-            )
+            report, report_path = df_mod.generate_freshness_report(engine=mock_engine)
         finally:
             df_mod.REPORT_DIR = orig_report_dir
 
@@ -612,9 +610,11 @@ class TestGenerateFreshnessReport:
             "Row",
             (),
             {
-                "__init__": lambda self, ticker, ld, ia: setattr(self, "ticker", ticker)
-                or setattr(self, "latest_date", ld)
-                or setattr(self, "latest_ingested_at", ia),
+                "__init__": lambda self, ticker, ld, ia: (
+                    setattr(self, "ticker", ticker)
+                    or setattr(self, "latest_date", ld)
+                    or setattr(self, "latest_ingested_at", ia)
+                ),
             },
         )
         d = date(2024, 1, 8)

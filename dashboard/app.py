@@ -506,7 +506,6 @@ st.divider()
 st.subheader("Data Freshness Monitor")
 
 
-
 @st.cache_data(ttl=300)
 def load_freshness_summary() -> dict:
     """Query the database for freshness data and evaluate all tickers."""
